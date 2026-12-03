@@ -17,7 +17,7 @@ PO_TOKEN_TTL=600
 # 生成 PO token 的超时（秒）：绝不无限阻塞下载流程
 PO_TOKEN_TIMEOUT=30
 # 本脚本测试过的 yt-dlp 版本；安装版本不一致时给出告警（A1 版本钉扎）
-YTDLP_PINNED_VERSION="2026.07.04"
+YTDLP_PINNED_VERSION="2026.11.23"
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 BASE_DIR_LOCAL="$SCRIPT_DIR/workdir"
@@ -270,7 +270,7 @@ check_prerequisites() {
     if [ ${#YTDLP_CMD[@]} -eq 0 ]; then
         log "ERROR: yt-dlp not found"
         echo "ERROR: yt-dlp not found. Please install it first:"
-        echo "$PYTHON_CMD -m pip install --user yt-dlp"
+        echo "uv tool install yt-dlp   # Python >= 3.11 required; 2026.11.23+ needed for the current YouTube player"
         exit 1
     fi
 
