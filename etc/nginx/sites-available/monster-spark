@@ -1,0 +1,32 @@
+# HTTP -> HTTPS redirection
+server {
+    listen 80;
+    listen [::]:80;
+    server_name monster.jackspark.top;
+
+    location ^~ /.well-known/acme-challenge/ {
+        root /var/www/html;
+        allow all;
+    }
+
+    location / {
+        return 301 https://$host$request_uri;
+    }
+}
+
+# HTTPS Server
+server {
+	listen 127.0.0.1:8443 ssl http2 proxy_protocol;
+	server_name monster.jackspark.top;
+
+	ssl_certificate /etc/letsencrypt/live/monster.jackspark.top/fullchain.pem;
+	ssl_certificate_key /etc/letsencrypt/live/monster.jackspark.top/privkey.pem;
+	include /etc/letsencrypt/options-ssl-nginx.conf;
+	ssl_dhparam /etc/letsencrypt/ssl-dhparams.pem;
+
+	root /var/www/html/monster-root;
+	index index.html;
+	location / {
+		try_files $uri $uri/ /index.html;
+	}
+}
