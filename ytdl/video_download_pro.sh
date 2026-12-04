@@ -111,9 +111,13 @@ upload_to_icloud() {
 }
 
 # Create an iCloud Reminder whose content is the finished download link (best-effort).
-# Skipped when SKIP_REMINDER=1 (the test suite sets it so tests do not spam the list).
+# Default OFF since 2026-12-03 at the captain's request, because the iCloud session was
+# expired and every download ended with a failing reminder. Set ENABLE_REMINDER=1 to
+# re-enable it once the iCloud session is valid again (notes/login_2fa.py).
+# The test suite sets SKIP_REMINDER=1 so tests never touch the reminder list.
 create_reminder_for_link() {
     local link="$1"
+    [ "${ENABLE_REMINDER:-0}" = "1" ] || { log "reminder skipped (default off; set ENABLE_REMINDER=1 to create it)"; return 0; }
     [ "${SKIP_REMINDER:-0}" = "1" ] && { log "reminder skipped (SKIP_REMINDER=1)"; return 0; }
 
     local reminder_script="$SCRIPT_DIR/../notes/create_reminder.py"
