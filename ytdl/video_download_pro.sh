@@ -61,6 +61,25 @@ fi
 PYTHON_CMD="$(command -v python 2>/dev/null || command -v python3 2>/dev/null || command -v python3.10 2>/dev/null || command -v python3.11 2>/dev/null || echo python)"
 YTDLP_CMD=()
 
+# yt-dlp only enables deno by default; YouTube's n-challenge needs an explicitly
+# enabled JS runtime or all formats come back empty ("No video formats found!").
+# Prefer an already-usable node, then fall back to pi's bundled node.
+JS_RUNTIME_ARGS=()
+for _js_candidate in \
+    "$(command -v node 2>/dev/null)" \
+    "/home/ubuntu/.local/share/pi-node/current/bin/node"; do
+    if [ -n "$_js_candidate" ] && [ -x "$_js_candidate" ]; then
+        # Make sure yt-dlp's own PATH lookup can also see this node.
+        case ":$PATH:" in
+            *":$(dirname "$_js_candidate"):"*) ;;
+            *) PATH="$(dirname "$_js_candidate"):$PATH"; export PATH ;;
+        esac
+        JS_RUNTIME_ARGS=(--js-runtimes node)
+        break
+    fi
+done
+unset _js_candidate
+
 # Generate timestamp for filename
 TIMESTAMP="${DOWNLOAD_TS:-$(date '+%Y%m%d_%H%M%S')}"
 
@@ -401,7 +420,7 @@ download_youtube() {
         log "URL: $URL"
         
         # Get title first for the output
-        VIDEO_TITLE=$("$YTDLP_PATH" --cookies "$COOKIES_FILE" --get-title "$URL" 2>/dev/null)
+        VIDEO_TITLE=$("$YTDLP_PATH" --cookies "$COOKIES_FILE" "${JS_RUNTIME_ARGS[@]}" --get-title "$URL" 2>/dev/null)
         
         log "Updating watch history for: $VIDEO_TITLE"
         
@@ -447,6 +466,7 @@ download_youtube() {
     "$YTDLP_PATH" \
         ${po_extra_flag:+"$po_extra_flag"} ${po_extra_val:+"$po_extra_val"} \
         --cookies "$COOKIES_FILE" \
+        "${JS_RUNTIME_ARGS[@]}" \
         --remote-components ejs:github \
         -f "$FORMAT_SELECTOR" \
         --write-sub \
@@ -599,7 +619,7 @@ process_download_result() {
         
         if [ -n "$DOWNLOADED_VIDEO" ] && [ -f "$DOWNLOADED_VIDEO" ]; then
             # Extract video information
-            VIDEO_TITLE=$("$YTDLP_PATH" "${COOKIES_OPTION[@]}" --get-title "$URL" 2>/dev/null)
+            VIDEO_TITLE=$("$YTDLP_PATH" "${COOKIES_OPTION[@]}" "${JS_RUNTIME_ARGS[@]}" --get-title "$URL" 2>/dev/null)
             
             # Get additional info for Bilibili
             if [ "$platform" = "bilibili" ]; then
@@ -684,7 +704,7 @@ process_download_result() {
             if [ -n "$DOWNLOADED_VIDEO" ] && [ -f "$DOWNLOADED_VIDEO" ]; then
                 log "Found video with broader search: $DOWNLOADED_VIDEO"
                 # Continue with the same processing logic
-                VIDEO_TITLE=$("$YTDLP_PATH" "${COOKIES_OPTION[@]}" --get-title "$URL" 2>/dev/null)
+                VIDEO_TITLE=$("$YTDLP_PATH" "${COOKIES_OPTION[@]}" "${JS_RUNTIME_ARGS[@]}" --get-title "$URL" 2>/dev/null)
                 if [ "$platform" = "bilibili" ]; then
                     VIDEO_UPLOADER=$("$YTDLP_PATH" "${COOKIES_OPTION[@]}" --get-uploader "$URL" 2>/dev/null)
                 fi
