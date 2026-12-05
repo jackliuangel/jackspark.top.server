@@ -1,12 +1,13 @@
 # don't edit this file #
-# for more info, see https://233boy.com/xray/caddy-auto-tls/
+# for more info, see https://233boy.com/v2ray/caddy-auto-tls/
 # 不要编辑这个文件 #
-# 更多相关请阅读此文章: https://233boy.com/xray/caddy-auto-tls/
+# 更多相关请阅读此文章: https://233boy.com/v2ray/caddy-auto-tls/
 # https://caddyserver.com/docs/caddyfile/options
 {
   admin off
+  https_port 443
   http_port 8941
-  https_port 25492
+  auto_https disable_redirects
 }
 import /etc/caddy/233boy/*.conf
 import /etc/caddy/sites/*.conf

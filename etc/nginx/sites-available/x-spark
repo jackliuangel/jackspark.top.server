@@ -16,7 +16,7 @@ server {
 
 # HTTPS Server
 server {
-    listen 127.0.0.1:8443 ssl http2 proxy_protocol;
+    listen 127.0.0.1:8443 ssl http2;
     
     server_name x.jackspark.top;
     
